@@ -1,0 +1,547 @@
+<!--
+==================================================
+ ASTEROID MINER — Ana Yapı Dosyası (index.html)
+==================================================
+
+Bu dosya, oyunun tüm HTML arayüz yapısını içerir.
+HTML5 standartlarına uygun, semantik ve erişilebilir
+bir yapıda tasarlanmıştır.
+
+İçerdiği bölümler:
+- Ana Menü (screen-menu)
+- Ayarlar Paneli (screen-settings)
+- Kullanıcı Adı Girişi (screen-username)
+- Nasıl Oynanır Ekranı (screen-help)
+- Skor Tablosu (screen-scores)
+- Oyun HUD Arayüzü (screen-game)
+- Görev Sistemi Paneli (mission-panel)
+- Pause / Level Up Overlay
+- Game Over Ekranı (screen-gameover)
+
+Kullanılan teknolojiler:
+- HTML5 Semantic Elements
+- HTML5 Canvas API (oyun render alanı)
+- Responsive Meta Viewport
+- Google Fonts (Orbitron, Exo 2)
+- LocalStorage API (skor kaydı — JS ile)
+- Dinamik Tema Sistemi (CSS değişkenleri ile)
+
+Proje yapısı:
+/css/style.css      → Tüm stil ve tema tanımları
+/js/game.js         → Ana oyun motoru ve oyun döngüsü
+/js/rocket.js       → Oyuncu roketi sınıfı ve kontrolleri
+/js/asteroid.js     → Asteroid nesne sistemi ve çarpışma
+/js/mineral.js      → Mineral toplama ve puanlama
+/js/powerup.js      → Güçlendirme (power-up) mekanikleri
+/js/particles.js    → Patlama ve efekt partikülleri
+/js/sound.js        → Web Audio API ses yönetimi
+/js/ui.js           → Menü geçişleri ve DOM olayları
+
+Bu proje HTML5, CSS3 ve Vanilla JavaScript
+kullanılarak geliştirilmiştir. Harici kütüphane
+kullanılmamıştır.
+
+==================================================
+-->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <!--
+  ==================================================
+  HEAD Bölümü
+  ==================================================
+  Karakter seti, viewport ayarları, başlık ve harici
+  kaynakların (CSS, Fonts) yüklenmesi burada yapılır.
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asteroid Miner — Uzay Madencisi</title>
+
+  <!-- Oyun stil dosyası -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Google Fonts: Orbitron (başlıklar), Exo 2 (metinler) -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!--
+  ==================================================
+  EKRAN YÖNETİMİ
+  ==================================================
+  Oyun 6 adet "screen" div'i üzerinden çalışır.
+  Herhangi bir anda sadece bir ekran "active" sınıfına
+  sahiptir. Ekran geçişleri ui.js tarafından yönetilir.
+  -->
+
+  <!-- ==================== ANA MENÜ ==================== -->
+  <!--
+  Oyunun giriş ekranı. Arka planda yıldız animasyonu
+  ve mini oyun sahnesi (menu-action-canvas) gösterilir.
+  Kullanıcı buradan diğer ekranlara geçiş yapar.
+  -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu-bg"></div>
+    <div class="stars-bg" id="menu-stars"></div>
+    <canvas id="menu-action-canvas"></canvas>
+    <div class="menu-content">
+      <div class="logo-wrapper">
+        <div class="logo-glow"></div>
+        <h1 class="game-title">ASTEROID<br><span>MINER</span></h1>
+        <p class="game-subtitle">Uzay Madencisi</p>
+      </div>
+
+      <div class="menu-buttons">
+        <button class="btn-primary" id="btn-start">🚀 OYUNA BAŞLA</button>
+        <button class="btn-secondary" id="btn-scores">🏆 SKORLAR</button>
+        <button class="btn-secondary" id="btn-help">❓ NASIL OYNANIR</button>
+        <button class="btn-secondary" id="btn-settings">⚙️ AYARLAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AYARLAR ==================== -->
+  <!--
+  Oyun ayarlarının yapıldığı ekran.
+  Tema seçimi, ses/müzik kontrolü ve müzik türü
+  seçimi buradan yapılır. Tercihler localStorage'da
+  saklanır (ui.js içinde).
+  -->
+  <div id="screen-settings" class="screen">
+    <div class="stars-bg" id="settings-stars"></div>
+
+    <div class="settings-container">
+      <h2 class="section-title">⚙️ Ayarlar</h2>
+
+      <div id="settings-panel">
+
+        <!-- Tema Seçici: 6 farklı renk teması -->
+        <div class="theme-selector">
+          <p class="theme-title">🎨 Tema Seç</p>
+          <div class="theme-buttons">
+            <button class="theme-btn" id="btn-theme-neon">🔵 Mavi</button>
+            <button class="theme-btn" id="btn-theme-red">🔴 Kırmızı</button>
+            <button class="theme-btn" id="btn-theme-purple">🟣 Mor</button>
+            <button class="theme-btn" id="btn-theme-green">🟢 Yeşil</button>
+            <button class="theme-btn" id="btn-theme-gold">🟡 Altın</button>
+            <button class="theme-btn" id="btn-theme-dark">⚫ Koyu Gri</button>
+          </div>
+        </div>
+
+        <!-- Ses Aç/Kapa -->
+        <div class="sound-toggle-wrap">
+          <button class="btn-secondary" id="btn-sound-toggle">🔊 Ses Açık</button>
+        </div>
+
+        <!-- Müzik Aç/Kapa -->
+        <div class="music-toggle-wrap">
+          <button class="btn-secondary" id="btn-music-toggle">🎵 Müzik Açık</button>
+        </div>
+
+        <!-- Müzik Türü Seçici: 6 farklı arka plan müziği -->
+        <div class="music-selector">
+          <p class="theme-title">🎵 Müzik Seç</p>
+          <div class="theme-buttons">
+            <button class="theme-btn" id="btn-music-ambient">🌌 Ambient</button>
+            <button class="theme-btn" id="btn-music-scifi">🤖 Sci-fi</button>
+            <button class="theme-btn" id="btn-music-cosmic">🌠 Cosmic</button>
+            <button class="theme-btn" id="btn-music-electro">🎸 Rock</button>
+            <button class="theme-btn" id="btn-music-action">🥁 Drum</button>
+            <button class="theme-btn" id="btn-music-arcade">🎹 Chiptune</button>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btn-settings-back">← Ana Menüye Dön</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== KULLANICI ADI ==================== -->
+  <!--
+  Oyuna başlamadan önce kullanıcıdan pilot adı alınır.
+  Ad 1-16 karakter arasında olmalıdır. Boş veya geçersiz
+  girişlerde hata mesajı gösterilir.
+  -->
+  <div id="screen-username" class="screen">
+    <div class="stars-bg" id="username-stars"></div>
+    <div class="modal-box">
+      <h2>🧑‍🚀 Pilot Adın Nedir?</h2>
+      <input type="text" id="input-username" placeholder="Kullanıcı adı gir..." maxlength="16" autocomplete="off" />
+      <p class="input-error" id="username-error"></p>
+      <button class="btn-primary" id="btn-username-ok">Devam Et →</button>
+      <button class="btn-back" id="btn-username-back">← Geri</button>
+    </div>
+  </div>
+
+  <!-- ==================== NASIL OYNANIR ==================== -->
+  <!--
+  Oyun mekaniklerini açıklayan yardım ekranı.
+  8 adet bilgi kartı ile kontroller, asteroid türleri,
+  mineraller, power-up'lar, combo sistemi, görevler,
+  boss asteroid ve hayatta kalma mekanikleri anlatılır.
+  -->
+  <div id="screen-help" class="screen">
+    <div class="stars-bg" id="help-stars"></div>
+    <div class="help-container">
+      <h2 class="section-title">🚀 Nasıl Oynanır?</h2>
+
+      <div class="help-grid help-grid-8">
+        <!-- Kart 1: Kontroller -->
+        <div class="help-card">
+          <div class="help-icon">🎮</div>
+          <h3>Kontroller</h3>
+          <ul>
+            <li><kbd>W</kbd> / <kbd>↑</kbd> — İleri İt</li>
+            <li><kbd>A</kbd> / <kbd>←</kbd> — Sola Dön</li>
+            <li><kbd>D</kbd> / <kbd>→</kbd> — Sağa Dön</li>
+            <li><kbd>SPACE</kbd> — Ateş Et</li>
+            <li><kbd>P</kbd> — Duraklat</li>
+          </ul>
+        </div>
+
+        <!-- Kart 2: Asteroid Türleri -->
+        <div class="help-card">
+          <div class="help-icon">🪨</div>
+          <h3>Asteroidler</h3>
+          <ul>
+            <li>🔴 Büyük — 2 vuruş, 50 puan</li>
+            <li>🟠 Orta — 1 vuruş, 25 puan</li>
+            <li>🟡 Küçük — 1 vuruş, 10 puan</li>
+            <li>Büyük asteroid parçalanır!</li>
+          </ul>
+        </div>
+
+        <!-- Kart 3: Mineraller -->
+        <div class="help-card">
+          <div class="help-icon">💎</div>
+          <h3>Mineraller</h3>
+          <ul>
+            <li>⬜ Demir — +5 puan, az yakıt</li>
+            <li>🔵 Gümüş — +15 puan, orta yakıt</li>
+            <li>🟡 Altın — +40 puan, çok yakıt</li>
+            <li>💜 Kristal — nadir özel ödül</li>
+            <li>Üzerinden geçerek topla!</li>
+          </ul>
+        </div>
+
+        <!-- Kart 4: Power-Up'lar -->
+        <div class="help-card">
+          <div class="help-icon">⚡</div>
+          <h3>Power-Up'lar</h3>
+          <ul>
+            <li>🛡️ Kalkan — geçici koruma</li>
+            <li>🧲 Mıknatıs — mineral çeker</li>
+            <li>⚡ Hız — çift ateş hızı</li>
+            <li>⛽ Yakıt — yakıt yeniler</li>
+            <li>Üzerinden geçerek al!</li>
+          </ul>
+        </div>
+
+        <!-- Kart 5: Combo Sistemi -->
+        <div class="help-card">
+          <div class="help-icon">🔥</div>
+          <h3>Combo Sistemi</h3>
+          <ul>
+            <li>Arka arkaya vur → Combo!</li>
+            <li>5s içinde vurmak zorunda</li>
+            <li>x2, x3, x4... çarpan kazanır</li>
+            <li>Maksimum combo x8 olur</li>
+          </ul>
+        </div>
+
+        <!-- Kart 6: Görev Setleri -->
+        <div class="help-card">
+          <div class="help-icon">🎯</div>
+          <h3>Görev Setleri</h3>
+          <ul>
+            <li>Asteroid yok et</li>
+            <li>Mineral topla</li>
+            <li>Hasarsız kal</li>
+            <li>Görev bitince bonus kazan</li>
+          </ul>
+        </div>
+
+        <!-- Kart 7: Boss Asteroid -->
+        <div class="help-card">
+          <div class="help-icon">👑</div>
+          <h3>Boss Asteroid</h3>
+          <ul>
+            <li>Belirli seviyelerde gelir</li>
+            <li>Normalden daha dayanıklıdır</li>
+            <li>Önce uyarı verir</li>
+            <li>Yok edince büyük puan verir</li>
+          </ul>
+        </div>
+
+        <!-- Kart 8: Hayatta Kalma -->
+        <div class="help-card">
+          <div class="help-icon">❤️</div>
+          <h3>Hayatta Kal</h3>
+          <ul>
+            <li>3 can ile başlarsın</li>
+            <li>Yakıt biter → yavaşlarsın</li>
+            <li>Mineral topla → yakıt dolar</li>
+            <li>Her 30s +100 bonus puan</li>
+          </ul>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btn-help-back">← Ana Menüye Dön</button>
+    </div>
+  </div>
+
+  <!-- ==================== SKORLAR ==================== -->
+  <!--
+  LocalStorage'dan okunan en yüksek skorların
+  gösterildiği ekran. Skorlar; pilot adı, skor,
+  ulaşılan seviye ve tarih bilgisi ile listelenir.
+  -->
+  <div id="screen-scores" class="screen">
+    <div class="stars-bg" id="scores-stars"></div>
+    <div class="scores-container">
+      <h2 class="section-title">🏆 En Yüksek Skorlar</h2>
+
+      <div class="scores-table-wrapper">
+        <table class="scores-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Pilot</th>
+              <th>Skor</th>
+              <th>Seviye</th>
+              <th>Tarih</th>
+            </tr>
+          </thead>
+          <tbody id="scores-tbody"></tbody>
+        </table>
+
+        <!-- Skor yoksa gösterilen mesaj -->
+        <p id="scores-empty" class="scores-empty" style="display:none;">
+          Henüz kayıtlı skor yok. İlk sen ol! 🚀
+        </p>
+      </div>
+
+      <button class="btn-danger" id="btn-clear-scores">🗑️ Skorları Temizle</button>
+      <button class="btn-primary" id="btn-scores-back">← Ana Menüye Dön</button>
+    </div>
+  </div>
+
+  <!-- ==================== OYUN EKRANI ==================== -->
+  <!--
+  Ana oyun ekranı. Canvas üzerinde tüm oyun objeleri
+  (roket, asteroid, mineral, power-up, partikül) çizilir.
+  HUD (Heads-Up Display) skor, can, yakıt gibi bilgileri
+  gösterir. Görev paneli anlık görev durumunu takip eder.
+  -->
+  <div id="screen-game" class="screen">
+
+    <!--
+    ==================================================
+    HUD (Heads-Up Display)
+    ==================================================
+    Oyun sırasında ekranda sabit kalan bilgi paneli.
+    Sol: Pilot adı, skor, seviye
+    Orta: Combo ve aktif power-up göstergesi
+    Sağ: Can (kalp ikonları) ve yakıt çubuğu
+    -->
+    <div id="hud">
+      <div class="hud-left">
+        <div class="hud-item">
+          <span class="hud-label">PİLOT</span>
+          <span class="hud-value" id="hud-pilot">—</span>
+        </div>
+
+        <div class="hud-item">
+          <span class="hud-label">SKOR</span>
+          <span class="hud-value" id="hud-score">0</span>
+        </div>
+
+        <div class="hud-item">
+          <span class="hud-label">SEVİYE</span>
+          <span class="hud-value" id="hud-level">1</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="combo-display" class="combo-display"></div>
+        <div id="powerup-display" class="powerup-display"></div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-item">
+          <span class="hud-label">CAN</span>
+          <div id="hud-lives" class="lives-display">❤️❤️❤️</div>
+        </div>
+
+        <div class="hud-item">
+          <span class="hud-label">YAKIT</span>
+          <div class="fuel-bar-bg">
+            <div id="fuel-bar" class="fuel-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--
+    ==================================================
+    GÖREV PANELİ
+    ==================================================
+    Anlık görev durumunu gösterir. Görevler tamamlandığında
+    bonus puan verilir. Görevler her seviyede yenilenir.
+    -->
+    <div id="mission-panel">
+      <div class="mission-title">🎯 GÖREVLER</div>
+      <div class="mission-item" id="mission-asteroids">Asteroid: 0/5</div>
+      <div class="mission-item" id="mission-minerals">Mineral: 0/3</div>
+      <div class="mission-item" id="mission-survive">Hayatta kal: 0/20s</div>
+    </div>
+
+    <!--
+    ==================================================
+    OYUN CANVAS'I
+    ==================================================
+    Tüm oyun grafiklerinin çizildiği HTML5 Canvas elemanı.
+    Boyutları game.js içinde pencere boyutuna göre
+    dinamik olarak ayarlanır.
+    -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!--
+    ==================================================
+    PAUSE OVERLAY
+    ==================================================
+    Oyuncu 'P' tuşuna bastığında gösterilir.
+    Oyun döngüsü duraklatılır, devam etmek için
+    buton veya 'P' tuşu kullanılabilir.
+    -->
+    <div id="pause-overlay" class="overlay" style="display:none;">
+      <div class="modal-box">
+        <h2>⏸ DURAKLATILDI</h2>
+        <p>Devam etmek için <kbd>P</kbd> tuşuna bas</p>
+        <button class="btn-primary" id="btn-resume">▶ Devam Et</button>
+        <button class="btn-secondary" id="btn-menu-from-pause">🏠 Ana Menü</button>
+      </div>
+    </div>
+
+    <!--
+    ==================================================
+    LEVEL UP OVERLAY
+    ==================================================
+    Her seviye atlandığında kısa süreli gösterilen
+  animasyonlu ekran. Yeni seviyenin zorluğu artırılır.
+    -->
+    <div id="levelup-overlay" class="overlay" style="display:none;">
+      <div class="levelup-box">
+        <div class="levelup-text" id="levelup-text">SEVİYE 2</div>
+        <div class="levelup-sub">Hazır mısın?</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== GAME OVER ==================== -->
+  <!--
+  Oyun bittiğinde gösterilen sonuç ekranı.
+  Final skor, derece, ulaşılan seviye, toplam asteroid,
+  toplanan mineral ve oynanan süre gösterilir.
+  Yeni rekor varsa özel "YENİ REKOR!" banner'ı çıkar.
+  -->
+  <div id="screen-gameover" class="screen">
+    <div class="stars-bg" id="gameover-stars"></div>
+
+    <div class="gameover-container">
+      <div class="gameover-icon">💥</div>
+      <h2 class="gameover-title">OYUN BİTTİ</h2>
+
+      <!-- Yeni rekor varsa gösterilir -->
+      <div id="new-record-banner">🏆 YENİ REKOR!</div>
+
+      <!-- İstatistikler -->
+      <div class="gameover-stats">
+        <div class="stat-row">
+          <span>Pilot</span><span id="go-pilot">—</span>
+        </div>
+
+        <div class="stat-row highlight">
+          <span>Final Skor</span><span id="go-score">0</span>
+        </div>
+
+        <div class="stat-row gold">
+          <span>Derece</span><span id="go-rank">—</span>
+        </div>
+
+        <div class="stat-row">
+          <span>Ulaşılan Seviye</span><span id="go-level">1</span>
+        </div>
+
+        <div class="stat-row">
+          <span>Toplam Asteroid</span><span id="go-asteroids">0</span>
+        </div>
+
+        <div class="stat-row">
+          <span>Toplanan Mineral</span><span id="go-minerals">0</span>
+        </div>
+
+        <div class="stat-row">
+          <span>Süre</span><span id="go-time">0s</span>
+        </div>
+
+        <!-- Yeni rekor satırı (varsa gösterilir) -->
+        <div class="stat-row gold" id="go-record-row" style="display:none;">
+          <span>🏆 YENİ REKOR!</span><span id="go-record-score">0</span>
+        </div>
+      </div>
+
+      <div class="gameover-buttons">
+        <button class="btn-primary" id="btn-play-again">🔄 Tekrar Oyna</button>
+        <button class="btn-secondary" id="btn-go-menu">🏠 Ana Menü</button>
+      </div>
+    </div>
+  </div>
+
+  <!--
+  ==================================================
+  JAVASCRIPT MODÜLLERİ
+  ==================================================
+  Oyun sistemi parçalı (modüler) yapı ile geliştirilmiştir.
+  Her modül bağımsız bir sorumluluğa sahiptir.
+  Modüller bağımlılık sırasına göre yüklenir.
+
+  Yükleme sırası:
+  1. sound.js      → Ses sistemi (diğer modüller ses çalar)
+  2. particles.js  → Partikül efekt motoru
+  3. asteroid.js   → Asteroid nesne fabrikası
+  4. rocket.js     → Oyuncu roketi ve mermiler
+  5. mineral.js    → Mineral spawn ve toplama
+  6. powerup.js    → Güçlendirme spawn ve etkileri
+  7. ui.js         → Arayüz olayları ve ekran yönetimi
+  8. game.js       → Ana oyun motoru (tüm modülleri birleştirir)
+  ==================================================
+  -->
+
+  <!-- Ses sistemi — Web Audio API ile ses efektleri ve müzik -->
+  <script src="js/sound.js"></script>
+
+  <!-- Partikül efektleri — Patlama, toz, ışık efektleri -->
+  <script src="js/particles.js"></script>
+
+  <!-- Asteroid sistemi — Asteroid spawn, hareket, parçalanma -->
+  <script src="js/asteroid.js"></script>
+
+  <!-- Oyuncu roket sistemi — Hareket, ateş, çarpışma, kalkan -->
+  <script src="js/rocket.js"></script>
+
+  <!-- Mineral sistemi — Mineral türleri, değerler, toplama -->
+  <script src="js/mineral.js"></script>
+
+  <!-- Power-up sistemi — Güçlendirme türleri, süre, efektler -->
+  <script src="js/powerup.js"></script>
+
+  <!-- Menü ve arayüz yönetimi — Ekran geçişleri, buton olayları -->
+  <script src="js/ui.js"></script>
+
+  <!-- Ana oyun motoru — Game loop, render, collision, skorlama -->
+  <script src="js/game.js"></script>
+
+</body>
+</html>

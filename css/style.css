@@ -1,0 +1,2973 @@
+/* ============================================================
+   ASTEROID MINER — Ana CSS
+   Tüm ekran stilleri, HUD, menü, animasyonlar burada
+   ============================================================ */
+
+/* ---------- CSS DEĞİŞKENLERİ ---------- */
+:root {
+  --bg: #03040a;
+  --primary: #00e5ff;
+  --primary-glow: rgba(0, 229, 255, 0.4);
+  --accent: #ff6b35;
+  --accent2: #ffd700;
+  --danger: #ff3860;
+  --success: #23d160;
+  --text: #e8f4f8;
+  --text-dim: #7a9aaa;
+  --card-bg: rgba(6, 20, 35, 0.85);
+  --border: rgba(0, 229, 255, 0.25);
+  --font-display: 'Orbitron', monospace;
+  --font-body: 'Exo 2', sans-serif;
+}
+
+/* ---------- RESET & BASE ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ---------- EKRANLAR ---------- */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.screen.active {
+  display: flex;
+  opacity: 1;
+}
+.screen.fade-in { animation: fadeIn 0.4s ease forwards; }
+.screen.fade-out { animation: fadeOut 0.3s ease forwards; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---------- YILDIZ ARKA PLANI ---------- */
+.stars-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  animation: twinkle linear infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+/* ---------- ANA MENÜ ---------- */
+#screen-menu { flex-direction: column; }
+
+.menu-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(0,100,180,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(0,229,255,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 80%, rgba(255,107,53,0.06) 0%, transparent 50%);
+}
+
+.menu-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.logo-wrapper {
+  position: relative;
+  text-align: center;
+}
+.logo-glow {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300px; height: 200px;
+  background: radial-gradient(ellipse, var(--primary-glow), transparent 70%);
+  animation: pulse 3s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+}
+
+.game-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: var(--text);
+  text-shadow:
+    0 0 20px var(--primary),
+    0 0 40px var(--primary-glow),
+    0 0 80px var(--primary-glow);
+  animation: titleFloat 4s ease-in-out infinite;
+}
+.game-title span {
+  color: var(--primary);
+  display: block;
+  font-size: 1.3em;
+}
+@keyframes titleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.game-subtitle {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--text-dim);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-top: 0.5rem;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 280px;
+}
+
+.menu-footer {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  text-align: center;
+  opacity: 0.6;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- BUTONLAR ---------- */
+.btn-primary {
+  width: 100%;
+  padding: 0.9rem 2rem;
+  background: transparent;
+  border: 2px solid var(--primary);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--primary);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  z-index: -1;
+}
+.btn-primary:hover { color: var(--bg); box-shadow: 0 0 20px var(--primary-glow); }
+.btn-primary:hover::before { transform: translateX(0); }
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-secondary {
+  width: 100%;
+  padding: 0.8rem 2rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.btn-secondary:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  box-shadow: 0 0 12px var(--primary-glow);
+}
+
+.btn-danger {
+  width: 100%;
+  padding: 0.7rem 2rem;
+  background: transparent;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.btn-danger:hover { background: var(--danger); color: white; }
+
+.btn-back {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: color 0.2s;
+}
+.btn-back:hover { color: var(--primary); }
+
+/* ---------- MODAL KUTUSU ---------- */
+.modal-box {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  min-width: 320px;
+  max-width: 90vw;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 40px rgba(0, 229, 255, 0.1);
+  position: relative;
+  z-index: 2;
+}
+.modal-box h2 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--primary);
+  text-align: center;
+}
+.modal-box p { color: var(--text-dim); font-size: 0.9rem; text-align: center; }
+.modal-box kbd {
+  background: rgba(0,229,255,0.15);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+}
+
+/* ---------- INPUT ---------- */
+#input-username {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  background: rgba(0, 229, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.3s;
+}
+#input-username:focus { border-color: var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
+.input-error { color: var(--danger); font-size: 0.8rem; min-height: 1rem; }
+
+/* ---------- NASIL OYNANIR ---------- */
+.help-container {
+  position: relative;
+  z-index: 2;
+  width: min(900px, 95vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) transparent;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--primary);
+  text-align: center;
+  text-shadow: 0 0 20px var(--primary-glow);
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.help-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  padding: 1.2rem;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.3s, transform 0.3s;
+}
+.help-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+  box-shadow: 0 4px 20px var(--primary-glow);
+}
+.help-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.help-card h3 {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: var(--primary);
+  margin-bottom: 0.8rem;
+}
+.help-card ul { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+.help-card li { font-size: 0.85rem; color: var(--text-dim); }
+.help-card kbd {
+  background: rgba(0,229,255,0.15);
+  border: 1px solid var(--border);
+  color: var(--primary);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-family: var(--font-display);
+}
+
+/* ---------- SKORLAR ---------- */
+.scores-container {
+  position: relative;
+  z-index: 2;
+  width: min(700px, 95vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  align-items: center;
+}
+.scores-table-wrapper {
+  width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+.scores-table { width: 100%; border-collapse: collapse; }
+.scores-table th {
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  padding: 0.8rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.scores-table td {
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+  border-bottom: 1px solid rgba(0,229,255,0.05);
+  color: var(--text-dim);
+}
+.scores-table tr:first-child td { color: var(--accent2); font-weight: 600; }
+.scores-table tr:nth-child(2) td { color: #aaa; }
+.scores-table tr:nth-child(3) td { color: #cd7f32; }
+.scores-empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+/* ---------- OYUN EKRANI ---------- */
+#screen-game { display: none; }
+#screen-game.active { display: block; }
+
+#gameCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- HUD ---------- */
+#hud {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0.8rem 1.2rem;
+  background: linear-gradient(180deg, rgba(3,4,10,0.9) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.hud-left, .hud-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.hud-right { align-items: flex-end; }
+.hud-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hud-item { display: flex; flex-direction: column; gap: 2px; }
+.hud-label {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+}
+.hud-value {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--primary);
+  text-shadow: 0 0 10px var(--primary-glow);
+  min-width: 80px;
+}
+
+.lives-display { font-size: 1rem; letter-spacing: 0.1em; }
+
+/* Yakıt barı */
+.fuel-bar-bg {
+  width: 120px;
+  height: 8px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.fuel-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--primary));
+  border-radius: 4px;
+  transition: width 0.2s ease, background 0.3s;
+}
+.fuel-bar.low { background: linear-gradient(90deg, var(--danger), var(--accent)); }
+
+/* Combo gösterge */
+.combo-display {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--accent2);
+  text-shadow: 0 0 20px gold;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+  animation: comboBounce 0.4s ease;
+}
+.combo-display.visible { opacity: 1; }
+@keyframes comboBounce {
+  0% { transform: scale(0.5); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* Power-up gösterge */
+.powerup-display {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  color: var(--accent);
+  text-align: center;
+  min-height: 1.2rem;
+}
+
+/* ---------- OVERLAY ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(3,4,10,0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  backdrop-filter: blur(4px);
+}
+
+/* Level up */
+.levelup-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  animation: levelUpAnim 0.6s ease forwards;
+}
+.levelup-text {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8vw, 5rem);
+  font-weight: 900;
+  color: var(--accent2);
+  text-shadow: 0 0 30px gold, 0 0 60px gold;
+}
+.levelup-sub {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--text-dim);
+  letter-spacing: 0.3em;
+}
+@keyframes levelUpAnim {
+  0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+  60% { transform: scale(1.1) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* ---------- GAME OVER ---------- */
+.gameover-container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: min(500px, 95vw);
+}
+
+.gameover-icon {
+  font-size: 4rem;
+  animation: shakeIcon 0.6s ease;
+}
+@keyframes shakeIcon {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-15deg); }
+  40% { transform: rotate(15deg); }
+  60% { transform: rotate(-10deg); }
+  80% { transform: rotate(10deg); }
+}
+
+.gameover-title {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--danger);
+  text-shadow: 0 0 20px var(--danger);
+}
+
+.gameover-stats {
+  width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.65rem 1.2rem;
+  border-bottom: 1px solid rgba(0,229,255,0.05);
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-row span:last-child {
+  font-family: var(--font-display);
+  color: var(--text);
+}
+.stat-row.highlight {
+  background: rgba(0,229,255,0.08);
+}
+.stat-row.highlight span:last-child {
+  color: var(--primary);
+  font-size: 1.2rem;
+  text-shadow: 0 0 10px var(--primary-glow);
+}
+.stat-row.gold { background: rgba(255, 215, 0, 0.08); }
+.stat-row.gold span { color: var(--accent2) !important; }
+
+.gameover-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+/* ---------- CANVAS FLOATİNG TEXT ---------- */
+.float-text {
+  position: absolute;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  animation: floatUp 1s ease forwards;
+  z-index: 15;
+  white-space: nowrap;
+}
+@keyframes floatUp {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-60px); opacity: 0; }
+}
+
+/* ---------- EKRAN GEÇİŞ FLASH ---------- */
+.screen-flash {
+  position: fixed;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 999;
+  animation: flashOut 0.3s ease forwards;
+}
+@keyframes flashOut {
+  0% { opacity: 0.6; }
+  100% { opacity: 0; }
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 600px) {
+  .help-grid { grid-template-columns: 1fr 1fr; }
+  #hud { padding: 0.5rem 0.7rem; }
+  .hud-value { font-size: 0.9rem; }
+  .fuel-bar-bg { width: 80px; }
+  .game-title { font-size: 2.5rem; }
+}
+@media (max-width: 400px) {
+  .help-grid { grid-template-columns: 1fr; }
+  .hud-left .hud-item:first-child { display: none; }
+}
+
+/* ---------- SCROLLBAR ---------- */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+/* ============================================================
+   🌍 TEMA SİSTEMİ
+   body class değişince tüm renkler değişir
+   ============================================================ */
+
+/* 🔵 Neon (default zaten bu) */
+body.theme-neon {
+  --bg: #03040a;
+  --primary: #00e5ff;
+  --primary-glow: rgba(0, 229, 255, 0.4);
+  --accent: #ff6b35;
+  --accent2: #ffd700;
+}
+
+/* 🔴 Kırmızı Uzay */
+body.theme-red {
+  --bg: #0a0303;
+  --primary: #ff3c3c;
+  --primary-glow: rgba(255, 60, 60, 0.4);
+  --accent: #ff8c42;
+  --accent2: #ffcc00;
+}
+
+/* 🟣 Mor Galaksi */
+body.theme-purple {
+  --bg: #05030a;
+  --primary: #b366ff;
+  --primary-glow: rgba(179, 102, 255, 0.4);
+  --accent: #ff4d9d;
+  --accent2: #ffd6ff;
+}
+
+/* Tema seçim alanı */
+.theme-selector {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.theme-title {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.2em;
+}
+
+.theme-buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.theme-btn {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: var(--font-display);
+}
+
+.theme-btn:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 0 10px var(--primary-glow);
+}
+
+.sound-toggle-wrap {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.music-active {
+  opacity: 1 !important;
+  transform: scale(1.08);
+  border: 2px solid #00e5ff;
+  box-shadow:
+    0 0 8px #00e5ff,
+    0 0 16px rgba(0, 229, 255, 0.6),
+    0 0 24px rgba(0, 229, 255, 0.4);
+  transition: all 0.2s ease;
+}
+
+body.theme-red .music-active {
+  border-color: #ff4d4d;
+  box-shadow:
+    0 0 8px #ff4d4d,
+    0 0 16px rgba(255, 77, 77, 0.6);
+}
+
+body.theme-purple .music-active {
+  border-color: #b266ff;
+  box-shadow:
+    0 0 8px #b266ff,
+    0 0 16px rgba(178, 102, 255, 0.6);
+}
+
+.music-selector {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.music-selector .theme-title {
+  text-align: center;
+  width: 100%;
+}
+
+.music-selector .theme-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---------- MENÜ AYARLARINI SIKIŞTIR ---------- */
+
+.menu-content {
+  gap: 1rem;
+}
+
+.theme-selector {
+  margin-top: 0.4rem;
+  margin-bottom: 0;
+  text-align: center;
+}
+
+.sound-toggle-wrap {
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+  display: flex;
+  justify-content: center;
+}
+
+.music-selector {
+  margin-top: 0.4rem;
+  text-align: center;
+}
+
+.theme-title {
+  margin-bottom: 0.45rem;
+}
+
+.music-selector .theme-buttons,
+.theme-selector .theme-buttons {
+  gap: 0.6rem;
+}
+
+/* ---------- GÖREV PANELİ ---------- */
+#mission-panel {
+  position: absolute;
+  left: 20px;
+  top: 150px;
+  z-index: 12;
+  width: 220px;
+  padding: 12px 14px;
+  background: rgba(6, 20, 35, 0.55);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.12);
+  font-family: var(--font-display);
+  pointer-events: none;
+}
+
+.mission-title {
+  color: var(--primary);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+}
+
+.mission-item {
+  color: var(--text-dim);
+  font-size: 0.68rem;
+  margin: 6px 0;
+}
+
+.mission-item.done {
+  color: var(--accent2);
+  text-shadow: 0 0 8px var(--accent2);
+}
+
+#new-record-banner {
+  display: none;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--accent2);
+  text-shadow:
+    0 0 12px var(--accent2),
+    0 0 28px var(--accent2);
+  animation: recordPulse 0.8s ease-in-out infinite alternate;
+}
+
+#new-record-banner.show {
+  display: block;
+}
+
+@keyframes recordPulse {
+  from {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  to {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+.record-screen-flash {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 215, 0, 0.35);
+  pointer-events: none;
+  z-index: 9999;
+  animation: recordFlash 0.7s ease forwards;
+}
+
+@keyframes recordFlash {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.music-toggle-wrap {
+  margin-top: 0.4rem;
+  display: flex;
+  justify-content: center;
+}
+
+.music-selector .theme-buttons {
+  flex-wrap: wrap;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* 🟢 Yeşil tema */
+.theme-green {
+  --primary: #00ff9c;
+  --glow: rgba(0,255,156,0.6);
+}
+
+/* 🟡 Altın tema */
+.theme-gold {
+  --primary: #ffd700;
+  --glow: rgba(255,215,0,0.6);
+}
+
+/* ⚫ Koyu tema */
+.theme-dark {
+  --primary: #9ca3af;
+  --glow: rgba(180,180,180,0.4);
+}
+body.theme-green .music-active,
+body.theme-green .theme-active {
+  border-color: #00ff9c;
+  box-shadow:
+    0 0 8px #00ff9c,
+    0 0 18px rgba(0, 255, 156, 0.65);
+}
+
+body.theme-gold .music-active,
+body.theme-gold .theme-active {
+  border-color: #ffd700;
+  box-shadow:
+    0 0 8px #ffd700,
+    0 0 18px rgba(255, 215, 0, 0.65);
+}
+
+body.theme-dark .music-active,
+body.theme-dark .theme-active {
+  border-color: #9ca3af;
+  box-shadow:
+    0 0 8px #9ca3af,
+    0 0 18px rgba(156, 163, 175, 0.55);
+}
+body.theme-neon .music-active,
+body.theme-neon .theme-active {
+  border-color: #00e5ff;
+  box-shadow:
+    0 0 8px #00e5ff,
+    0 0 18px rgba(0, 229, 255, 0.65);
+}
+
+body.theme-red .music-active,
+body.theme-red .theme-active {
+  border-color: #ff4d6d;
+  box-shadow:
+    0 0 8px #ff4d6d,
+    0 0 18px rgba(255, 77, 109, 0.65);
+}
+
+body.theme-purple .music-active,
+body.theme-purple .theme-active {
+  border-color: #b266ff;
+  box-shadow:
+    0 0 8px #b266ff,
+    0 0 18px rgba(178, 102, 255, 0.65);
+}
+/* Müzik butonlarını tek satıra daha rahat sığdır */
+.music-selector .theme-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.music-selector .theme-btn {
+  min-width: 105px;
+  padding: 10px 14px;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
+/* Ses ve müzik açık/kapalı aralığını azalt */
+.sound-toggle-wrap {
+  margin-bottom: 0.3rem;
+}
+
+.music-toggle-wrap {
+  margin-top: 0.3rem;
+  margin-bottom: 0.8rem;
+}
+
+/* Genel ayar bloğunu biraz sıkılaştır */
+.theme-selector {
+  margin-bottom: 0.5rem;
+}
+
+.music-selector {
+  margin-top: 0.6rem;
+}
+/* Menü ayar bloklarını daha düzenli yaklaştır */
+.theme-selector {
+  margin-bottom: 0.25rem;
+}
+
+.sound-toggle-wrap {
+  margin-top: 0.25rem;
+  margin-bottom: 0.15rem;
+}
+
+.music-toggle-wrap {
+  margin-top: 0.15rem;
+  margin-bottom: 0.25rem;
+}
+
+.music-selector {
+  margin-top: 0rem;
+}
+
+/* Müzik seç başlığı ile butonları yakınlaştır */
+.music-selector .theme-title {
+  margin-bottom: 0.35rem;
+}
+
+/* Müzik butonları biraz daha kompakt */
+.music-selector .theme-buttons {
+  gap: 8px;
+}
+
+.music-selector .theme-btn {
+  min-width: 98px;
+  padding: 8px 12px;
+}
+#settings-panel {
+  transition: all 0.3s ease;
+}
+
+.hidden {
+  display: none;
+}
+/* ==================== AYARLAR SAYFASI - KOMPAKT ==================== */
+
+.settings-container {
+  width: min(760px, 90vw);
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+#settings-panel {
+  margin-top: 1rem;
+  padding: 1.2rem;
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  background: rgba(3, 8, 18, 0.55);
+}
+
+#screen-settings .theme-selector,
+#screen-settings .music-selector {
+  margin: 0.7rem auto;
+  padding: 0.8rem;
+}
+
+#screen-settings .sound-toggle-wrap,
+#screen-settings .music-toggle-wrap {
+  margin: 0.5rem auto;
+  padding: 0;
+}
+
+#screen-settings .theme-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+#screen-settings .theme-btn {
+  min-width: 100px;
+  padding: 9px 12px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+#screen-settings .btn-secondary,
+#screen-settings .btn-primary {
+  min-width: 220px;
+  padding: 11px 16px;
+}
+
+#screen-settings .theme-title {
+  margin-bottom: 0.45rem;
+}
+
+#btn-settings-back {
+  margin-top: 0.9rem;
+}
+/* ==================== AYARLAR DIŞ PANEL (OPAK) ==================== */
+
+#screen-settings #settings-panel {
+  background: #071923; /* tamamen opak koyu renk */
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  box-shadow: 0 0 25px rgba(0, 229, 255, 0.12);
+}
+/* ==================== AYARLAR = SKORLAR STİLİ ==================== */
+
+#screen-settings .settings-container {
+  width: min(980px, 90vw);
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+#screen-settings #settings-panel {
+  background: #071923;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.12);
+  padding: 1.6rem;
+}
+
+/* İç blokları tablo gibi temiz yap */
+#screen-settings .theme-selector,
+#screen-settings .music-selector,
+#screen-settings .sound-toggle-wrap,
+#screen-settings .music-toggle-wrap {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  margin: 0;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.22);
+}
+
+#screen-settings .music-selector {
+  border-bottom: none;
+}
+
+/* Butonları düzenli satır yap */
+#screen-settings .theme-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+#screen-settings .theme-btn {
+  min-width: 120px;
+  padding: 9px 12px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+#screen-settings .btn-secondary {
+  min-width: 240px;
+}
+
+#btn-settings-back {
+  margin-top: 1.4rem;
+  min-width: 260px;
+}
+/* Ayarlar panelini skorlar gibi tamamen opak yap */
+#screen-settings #settings-panel {
+  background: #061722 !important;
+  background-color: #061722 !important;
+  border: 1px solid rgba(0, 229, 255, 0.45) !important;
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.12) !important;
+}
+
+/* Panel içindeki yıldız görünümünü engelle */
+#screen-settings #settings-panel * {
+  backdrop-filter: none !important;
+}
+
+/* İstersen ayarlar ekranındaki yıldızları tamamen kapat */
+#screen-settings .stars-bg {
+  display: none;
+}
+/* ==================== PANEL İÇİNİ TAM KAPAT ==================== */
+
+#screen-settings #settings-panel {
+  background: #061722 !important; /* TAM OPak */
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.12);
+  position: relative;
+  z-index: 2;
+}
+
+/* Panel içindeki tüm alt elemanların transparanlığını kaldır */
+#screen-settings #settings-panel * {
+  background-color: transparent !important;
+}
+
+/* Ama panelin altına koyu katman ekle (yıldızları tamamen keser) */
+#screen-settings #settings-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #061722;
+  z-index: -1;
+}
+/* Ayarlar: dışarıda yıldızlar görünsün, panel içi düz koyu olsun */
+#screen-settings .stars-bg {
+  display: block !important;
+}
+
+#screen-settings #settings-panel {
+  background: #061722 !important;
+  background-color: #061722 !important;
+  opacity: 1 !important;
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  box-shadow: 
+    0 0 12px rgba(0, 229, 255, 0.06),
+    inset 0 0 10px rgba(0, 229, 255, 0.03);
+}
+#menu-action-canvas {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 40%;   /* sadece alt kısımda dursun */
+  z-index: 1;
+  pointer-events: none;
+}
+
+#screen-menu .menu-content {
+  position: relative;
+  z-index: 3;
+}
+
+/* Menü buton hover glow */
+.menu-buttons button {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.menu-buttons button:hover {
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.2);
+  box-shadow:
+    0 0 12px var(--primary),
+    0 0 28px var(--glow);
+}
+
+/* Tıklayınca pulse */
+.menu-buttons button:active {
+  transform: scale(0.96);
+  box-shadow:
+    0 0 18px var(--primary),
+    0 0 38px var(--glow);
+}
+
+.help-grid-8 {
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 1280px;
+}
+
+.help-grid-8 .help-card {
+  min-height: 230px;
+}
+
+@media (max-width: 1200px) {
+  .help-grid-8 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .help-grid-8 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==================================================
+   NASIL OYNANIR — 8 KART DÜZENİ
+================================================== */
+
+#screen-help {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#screen-help.active {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.help-container {
+  width: 88vw;
+  max-width: 1320px;
+  padding: 8px 10px 0;
+  overflow: visible;
+
+  transform: scale(0.82) translateY(-75px);
+  transform-origin: center center;
+}
+
+.help-grid-8 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  width: 100%;
+  margin-top: 18px;
+}
+
+.help-grid-8 .help-card {
+  height: 270px;
+  padding: 24px;
+}
+
+/* ikon */
+.help-grid-8 .help-icon {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+/* başlık */
+.help-grid-8 .help-card h3 {
+  margin-bottom: 10px;
+  font-size: 1.1rem;
+}
+
+/* yazılar */
+.help-grid-8 .help-card li {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* responsive */
+@media (max-width: 1200px) {
+  .help-grid-8 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .help-grid-8 {
+    grid-template-columns: 1fr;
+  }
+
+  #screen-help {
+    overflow-y: auto;
+  }
+}
+
+/* Ana menüye dön butonu — media dışında olmalı */
+#screen-help #btn-help-back {
+  width: 820px;
+  max-width: 85%;
+  margin: 8px auto 0;
+  display: block;
+  padding: 2rem 2rem;
+}
+/*
+============================================================
+ ASTEROID MINER — Stil Modülü (style.css)
+============================================================
+
+Bu modül, oyunun tüm görsel stil ve tema sistemini içerir:
+
+İçerdiği bölümler:
+- CSS Özel Değişkenleri (Custom Properties) — Tema sistemi
+- Reset & Temel Stiller — Sayfa temel yapısı
+- Ekran Yönetimi — .screen sınıfı ve geçiş animasyonları
+- Yıldız Arka Planı — Dinamik yıldız animasyonları
+- Ana Menü — Logo, başlık, butonlar ve hover efektleri
+- Buton Sistemleri — Primary, Secondary, Danger, Back
+- Modal Kutuları — Kullanıcı adı, pause, overlay kutuları
+- Input Stilleri — Kullanıcı adı giriş alanı
+- Nasıl Oynanır — 8 kartlık yardım grid sistemi
+- Skor Tablosu — Tablo düzeni ve sıralama renkleri
+- Oyun Ekranı — Canvas pozisyonlama
+- HUD (Heads-Up Display) — Skor, can, yakıt, combo
+- Overlay Sistemleri — Pause, Level Up ekranları
+- Game Over — İstatistikler ve butonlar
+- Floating Text — Canvas üzerinde uçan puan metinleri
+- Ekran Flash — Geçiş efektleri
+- Tema Sistemi — 6 farklı renk teması (Neon, Kırmızı, Mor, Yeşil, Altın, Koyu)
+- Görev Paneli — Sol üst köşe görev takip paneli
+- Responsive Tasarım — Mobil ve tablet uyumu
+- Scrollbar Stilleri — Özel kaydırma çubuğu
+
+Kullanılan teknolojiler:
+- CSS3 Custom Properties (Variables)
+- CSS Grid & Flexbox
+- CSS Animations & Keyframes
+- Backdrop-filter (cam efekti)
+- Clip-path (köşeli butonlar)
+- CSS Transitions
+- Media Queries (Responsive)
+
+Tema sistemi body class'ı değişince tüm renkler
+CSS değişkenleri üzerinden otomatik güncellenir.
+
+============================================================
+*/
+
+/*
+============================================================
+ 1) CSS ÖZEL DEĞİŞKENLERİ (CUSTOM PROPERTIES)
+============================================================
+Tüm renkler, fontlar ve tekrar eden değerler burada
+tanımlanır. Tema değişimi bu değişkenleri override
+ederek gerçekleşir.
+
+--bg: Arka plan rengi
+--primary: Ana tema rengi (neon mavi)
+--primary-glow: Işık efekti rengi
+--accent: Vurgu rengi (turuncu)
+--accent2: Altın/ödül rengi
+--danger: Hata/can kaybı rengi
+--success: Başarı rengi
+--text: Ana metin rengi
+--text-dim: Soluk metin rengi
+--card-bg: Kart/panel arka planı
+--border: Kart kenarlık rengi
+--font-display: Başlık fontu (Orbitron)
+--font-body: Metin fontu (Exo 2)
+============================================================
+*/
+:root {
+  --bg: #03040a;
+  --primary: #00e5ff;
+  --primary-glow: rgba(0, 229, 255, 0.4);
+  --accent: #ff6b35;
+  --accent2: #ffd700;
+  --danger: #ff3860;
+  --success: #23d160;
+  --text: #e8f4f8;
+  --text-dim: #7a9aaa;
+  --card-bg: rgba(6, 20, 35, 0.85);
+  --border: rgba(0, 229, 255, 0.25);
+  --font-display: 'Orbitron', monospace;
+  --font-body: 'Exo 2', sans-serif;
+}
+
+/*
+============================================================
+ 2) RESET & TEMEL STİLLER
+============================================================
+Tüm elemanlar için box-sizing border-box kullanılır.
+Margin ve padding sıfırlanır. Sayfa tam ekran olacak
+şekilde ayarlanır, overflow hidden ile kaydırma engellenir.
+============================================================
+*/
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow: hidden;
+  user-select: none; /* Metin seçimini engelle (oyun deneyimi) */
+}
+
+/*
+============================================================
+ 3) EKRAN YÖNETİMİ (SCREEN SYSTEM)
+============================================================
+Oyun 6 adet "screen" div'i üzerinden çalışır. Herhangi bir
+anda sadece bir ekran "active" sınıfına sahiptir.
+
+- .screen: Varsayılan olarak display:none, opacity:0
+- .screen.active: Görünür hale gelir, opacity:1
+- .fade-in / .fade-out: Yumuşak geçiş animasyonları
+
+Ekran geçişleri ui.js tarafından yönetilir. CSS transition
+ile 0.4 saniyelik yumuşak geçiş sağlanır.
+============================================================
+*/
+.screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.screen.active {
+  display: flex;
+  opacity: 1;
+}
+.screen.fade-in { animation: fadeIn 0.4s ease forwards; }
+.screen.fade-out { animation: fadeOut 0.3s ease forwards; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+/*
+============================================================
+ 4) YILDIZ ARKA PLANI (STARS BACKGROUND)
+============================================================
+.stars-bg: Yıldızların konumlandığı konteyner
+.star: Her bir yıldız elemanı, JavaScript ile dinamik
+      oluşturulur ve rastgele pozisyon/boyut/hız alır
+      (bkz. ui.js createStars() fonksiyonu)
+
+twinkle animasyonu: Yıldızların parlaması (opacity değişimi)
+============================================================
+*/
+.stars-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  animation: twinkle linear infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+/*
+============================================================
+ 5) ANA MENÜ (MAIN MENU)
+============================================================
+#screen-menu: Flexbox ile dikey hizalama
+.menu-bg: Çok katmanlı radial gradient arka plan
+.menu-content: Butonlar ve logo için merkezi konteyner
+.logo-wrapper: Logo ve başlık grubu
+.logo-glow: Arka planda pulse animasyonlu ışık efekti
+.game-title: Orbitron fontlu, neon glow efektli başlık
+.game-subtitle: Alt başlık, büyük harf ve geniş letter-spacing
+
+Animasyonlar:
+- pulse: Logo ışığının büyüyüp küçülmesi
+- titleFloat: Başlığın yavaş yukarı-aşağı hareketi
+============================================================
+*/
+#screen-menu { flex-direction: column; }
+
+.menu-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(0,100,180,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(0,229,255,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 80%, rgba(255,107,53,0.06) 0%, transparent 50%);
+}
+
+.menu-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.logo-wrapper {
+  position: relative;
+  text-align: center;
+}
+.logo-glow {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300px; height: 200px;
+  background: radial-gradient(ellipse, var(--primary-glow), transparent 70%);
+  animation: pulse 3s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+}
+
+.game-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: var(--text);
+  text-shadow:
+    0 0 20px var(--primary),
+    0 0 40px var(--primary-glow),
+    0 0 80px var(--primary-glow);
+  animation: titleFloat 4s ease-in-out infinite;
+}
+.game-title span {
+  color: var(--primary);
+  display: block;
+  font-size: 1.3em;
+}
+@keyframes titleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.game-subtitle {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--text-dim);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-top: 0.5rem;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 280px;
+}
+
+.menu-footer {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  text-align: center;
+  opacity: 0.6;
+  letter-spacing: 0.1em;
+}
+
+/*
+============================================================
+ 6) BUTON SİSTEMLERİ (BUTTON SYSTEM)
+============================================================
+4 farklı buton tipi:
+
+.btn-primary: Ana buton (oyuna başla, devam et)
+  - clip-path: Köşeli polygon şekli
+  - ::before pseudo-element: Hover'da soldan dolan arka plan
+  - Hover: Renk değişimi + glow efekti
+
+.btn-secondary: İkincil buton (skorlar, ayarlar)
+  - Daha ince kenarlık, soluk renk
+  - Hover: Kenarlık ve metin rengi primary'ye döner
+
+.btn-danger: Tehlike butonu (skorları temizle)
+  - Kırmızı kenarlık, hover'da dolgu
+
+.btn-back: Geri butonu (border yok, sadece metin)
+  - Alt çizgi yok, sadece renk değişimi
+
+Tüm butonlar transition ile yumuşak geçiş sağlar.
+============================================================
+*/
+.btn-primary {
+  width: 100%;
+  padding: 0.9rem 2rem;
+  background: transparent;
+  border: 2px solid var(--primary);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--primary);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  z-index: -1;
+}
+.btn-primary:hover { color: var(--bg); box-shadow: 0 0 20px var(--primary-glow); }
+.btn-primary:hover::before { transform: translateX(0); }
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-secondary {
+  width: 100%;
+  padding: 0.8rem 2rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.btn-secondary:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  box-shadow: 0 0 12px var(--primary-glow);
+}
+
+.btn-danger {
+  width: 100%;
+  padding: 0.7rem 2rem;
+  background: transparent;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+.btn-danger:hover { background: var(--danger); color: white; }
+
+.btn-back {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: color 0.2s;
+}
+.btn-back:hover { color: var(--primary); }
+
+/*
+============================================================
+ 7) MODAL KUTULARI (MODAL BOXES)
+============================================================
+.modal-box: Cam efektli (backdrop-filter: blur), yarı
+           saydam kart arka planlı bilgi kutusu.
+           Kullanıcı adı girişi, pause ekranı ve
+           diğer overlay'lerde kullanılır.
+
+Özellikler:
+- backdrop-filter: blur(10px) — Arka planı bulanıklaştırma
+- box-shadow: Neon glow efekti
+- border: Ince neon kenarlık
+============================================================
+*/
+.modal-box {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  min-width: 320px;
+  max-width: 90vw;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 40px rgba(0, 229, 255, 0.1);
+  position: relative;
+  z-index: 2;
+}
+.modal-box h2 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--primary);
+  text-align: center;
+}
+.modal-box p { color: var(--text-dim); font-size: 0.9rem; text-align: center; }
+.modal-box kbd {
+  background: rgba(0,229,255,0.15);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+}
+
+/*
+============================================================
+ 8) INPUT STİLLERİ (INPUT STYLES)
+============================================================
+#input-username: Kullanıcı adı giriş alanı
+- Arka plan: Hafif saydam primary ton
+- Focus: Kenarlık rengi primary'ye döner + glow
+- text-align: center — Ortalı metin
+- autocomplete: off — Tarayıcı önerilerini engelle
+
+.input-error: Hata mesajı alanı (geçersiz kullanıcı adı)
+============================================================
+*/
+#input-username {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  background: rgba(0, 229, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.3s;
+}
+#input-username:focus { border-color: var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
+.input-error { color: var(--danger); font-size: 0.8rem; min-height: 1rem; }
+
+/*
+============================================================
+ 9) NASIL OYNANIR EKRANI (HELP SCREEN)
+============================================================
+.help-container: Grid konteyner, max 900px genişlik
+.help-grid: CSS Grid, responsive (auto-fit minmax)
+.help-card: Bilgi kartı, hover'da yukarı kalkma + glow
+.help-icon: Emoji ikon, büyük font
+.help-card h3: Kart başlığı (Orbitron font)
+.help-card ul/li: Liste elemanları
+
+Hover efekti:
+- border-color: Primary rengine döner
+- transform: translateY(-3px) — Yukarı kalkma
+- box-shadow: Glow efekti
+============================================================
+*/
+.help-container {
+  position: relative;
+  z-index: 2;
+  width: min(900px, 95vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) transparent;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--primary);
+  text-align: center;
+  text-shadow: 0 0 20px var(--primary-glow);
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.help-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  padding: 1.2rem;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.3s, transform 0.3s;
+}
+.help-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+  box-shadow: 0 4px 20px var(--primary-glow);
+}
+.help-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.help-card h3 {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: var(--primary);
+  margin-bottom: 0.8rem;
+}
+.help-card ul { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+.help-card li { font-size: 0.85rem; color: var(--text-dim); }
+.help-card kbd {
+  background: rgba(0,229,255,0.15);
+  border: 1px solid var(--border);
+  color: var(--primary);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-family: var(--font-display);
+}
+
+/*
+============================================================
+ 10) SKORLAR EKRANI (SCORES SCREEN)
+============================================================
+.scores-container: Merkezi konteyner, max 700px
+.scores-table-wrapper: Tablo arka plan ve kenarlık
+.scores-table: Tam genişlik, border-collapse
+.scores-table th: Başlık satırı, primary arka plan
+.scores-table td: Veri hücreleri
+
+Sıralama renkleri:
+- 1. sıra: Altın rengi (var(--accent2))
+- 2. sıra: Gümüş (#aaa)
+- 3. sıra: Bronz (#cd7f32)
+.scores-empty: Skor yoksa gösterilen mesaj
+============================================================
+*/
+.scores-container {
+  position: relative;
+  z-index: 2;
+  width: min(700px, 95vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  align-items: center;
+}
+.scores-table-wrapper {
+  width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+.scores-table { width: 100%; border-collapse: collapse; }
+.scores-table th {
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  padding: 0.8rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.scores-table td {
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+  border-bottom: 1px solid rgba(0,229,255,0.05);
+  color: var(--text-dim);
+}
+.scores-table tr:first-child td { color: var(--accent2); font-weight: 600; }
+.scores-table tr:nth-child(2) td { color: #aaa; }
+.scores-table tr:nth-child(3) td { color: #cd7f32; }
+.scores-empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+/*
+============================================================
+ 11) OYUN EKRANI (GAME SCREEN)
+============================================================
+#screen-game: Canvas'ın tam ekran olması için display:block
+#gameCanvas: Absolute pozisyon, tam ekran boyut
+
+Canvas boyutları JavaScript (game.js) tarafından
+pencere boyutuna göre dinamik olarak ayarlanır:
+canvas.width = window.innerWidth
+canvas.height = window.innerHeight
+============================================================
+*/
+#screen-game { display: none; }
+#screen-game.active { display: block; }
+
+#gameCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+============================================================
+ 12) HUD (HEADS-UP DISPLAY)
+============================================================
+Oyun sırasında ekranın üst kısmında sabit kalan bilgi paneli.
+pointer-events: none — HUD tıklanamaz, canvas'a geçer
+
+Yapı:
+- hud-left: Pilot adı, skor, seviye (sol üst)
+- hud-center: Combo ve power-up göstergesi (orta üst)
+- hud-right: Can (kalp ikonları) ve yakıt çubuğu (sağ üst)
+
+.hud-item: Her bir bilgi grubu
+.hud-label: Küçük, soluk başlık
+.hud-value: Büyük, neon renkli değer
+
+Yakıt Barı:
+- .fuel-bar-bg: Gri arka plan çubuğu
+- .fuel-bar: Renkli dolgu (linear-gradient)
+- .fuel-bar.low: Yakıt azaldığında kırmızıya döner
+============================================================
+*/
+#hud {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0.8rem 1.2rem;
+  background: linear-gradient(180deg, rgba(3,4,10,0.9) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.hud-left, .hud-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.hud-right { align-items: flex-end; }
+.hud-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hud-item { display: flex; flex-direction: column; gap: 2px; }
+.hud-label {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+}
+.hud-value {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--primary);
+  text-shadow: 0 0 10px var(--primary-glow);
+  min-width: 80px;
+}
+
+.lives-display { font-size: 1rem; letter-spacing: 0.1em; }
+
+/* Yakıt barı */
+.fuel-bar-bg {
+  width: 120px;
+  height: 8px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.fuel-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--primary));
+  border-radius: 4px;
+  transition: width 0.2s ease, background 0.3s;
+}
+.fuel-bar.low { background: linear-gradient(90deg, var(--danger), var(--accent)); }
+
+/*
+============================================================
+ 13) COMBO & POWER-UP GÖSTERGELERİ
+============================================================
+.combo-display: Arka arkaya vuruşlarda gösterilen çarpan
+  - opacity: 0 (gizli) → .visible sınıfı ile opacity: 1
+  - comboBounce: Ölçeklendirme animasyonu
+  - text-shadow: Altın glow efekti
+
+.powerup-display: Aktif güçlendirme adı ve süresi
+  - min-height: Boşken bile yer kaplar (titreşimi engeller)
+============================================================
+*/
+.combo-display {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--accent2);
+  text-shadow: 0 0 20px gold;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+  animation: comboBounce 0.4s ease;
+}
+.combo-display.visible { opacity: 1; }
+@keyframes comboBounce {
+  0% { transform: scale(0.5); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.powerup-display {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  color: var(--accent);
+  text-align: center;
+  min-height: 1.2rem;
+}
+
+/*
+============================================================
+ 14) OVERLAY SİSTEMLERİ (PAUSE & LEVEL UP)
+============================================================
+.overlay: Tam ekran, yarı saydam, ortalı modal
+  - backdrop-filter: blur(4px) — Arka plan bulanıklaştırma
+  - z-index: 20 — Canvas ve HUD'un üzerinde
+
+.levelup-box: Seviye atlama animasyon kutusu
+  - levelUpAnim: Ölçeklendirme + döndürme giriş animasyonu
+  - levelup-text: Büyük, altın glow'lu seviye yazısı
+  - levelup-sub: Alt yazı, letter-spacing ile genişletilmiş
+============================================================
+*/
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(3,4,10,0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  backdrop-filter: blur(4px);
+}
+
+/* Level up */
+.levelup-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  animation: levelUpAnim 0.6s ease forwards;
+}
+.levelup-text {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8vw, 5rem);
+  font-weight: 900;
+  color: var(--accent2);
+  text-shadow: 0 0 30px gold, 0 0 60px gold;
+}
+.levelup-sub {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--text-dim);
+  letter-spacing: 0.3em;
+}
+@keyframes levelUpAnim {
+  0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+  60% { transform: scale(1.1) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/*
+============================================================
+ 15) GAME OVER EKRANI
+============================================================
+.gameover-container: Merkezi konteyner, max 500px
+.gameover-icon: Patlama emoji (💥), sallanma animasyonu
+.gameover-title: Büyük, kırmızı neon başlık
+.gameover-stats: İstatistik kartı, satır satır bilgi
+  - .stat-row: Flexbox ile sağa-sola yayılmış
+  - .highlight: Primary arka plan, büyük skor
+  - .gold: Altın arka plan, özel vurgu
+
+#new-record-banner: Yeni rekor varsa gösterilen banner
+  - display: none (varsayılan)
+  - .show: display: block
+  - recordPulse: Nabız atışı animasyonu
+
+.gameover-buttons: Tekrar oyna ve ana menü butonları
+============================================================
+*/
+.gameover-container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: min(500px, 95vw);
+}
+
+.gameover-icon {
+  font-size: 4rem;
+  animation: shakeIcon 0.6s ease;
+}
+@keyframes shakeIcon {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-15deg); }
+  40% { transform: rotate(15deg); }
+  60% { transform: rotate(-10deg); }
+  80% { transform: rotate(10deg); }
+}
+
+.gameover-title {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--danger);
+  text-shadow: 0 0 20px var(--danger);
+}
+
+.gameover-stats {
+  width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.65rem 1.2rem;
+  border-bottom: 1px solid rgba(0,229,255,0.05);
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-row span:last-child {
+  font-family: var(--font-display);
+  color: var(--text);
+}
+.stat-row.highlight {
+  background: rgba(0,229,255,0.08);
+}
+.stat-row.highlight span:last-child {
+  color: var(--primary);
+  font-size: 1.2rem;
+  text-shadow: 0 0 10px var(--primary-glow);
+}
+.stat-row.gold { background: rgba(255, 215, 0, 0.08); }
+.stat-row.gold span { color: var(--accent2) !important; }
+
+.gameover-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+/* Yeni rekor banner */
+#new-record-banner {
+  display: none;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--accent2);
+  text-shadow:
+    0 0 12px var(--accent2),
+    0 0 28px var(--accent2);
+  animation: recordPulse 0.8s ease-in-out infinite alternate;
+}
+#new-record-banner.show {
+  display: block;
+}
+@keyframes recordPulse {
+  from {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  to {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+/* Rekor ekran flash efekti */
+.record-screen-flash {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 215, 0, 0.35);
+  pointer-events: none;
+  z-index: 9999;
+  animation: recordFlash 0.7s ease forwards;
+}
+@keyframes recordFlash {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/*
+============================================================
+ 16) CANVAS FLOATING TEXT (UÇAN PUAN METİNLERİ)
+============================================================
+.float-text: Canvas üzerinde asteroid yok edildiğinde veya
+            mineral toplandığında beliren uçan puan metni.
+            JavaScript tarafından dinamik oluşturulur ve
+            1 saniye sonra kaybolur.
+
+Animasyon: floatUp — Yukarı doğru hareket + solma
+============================================================
+*/
+.float-text {
+  position: absolute;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  animation: floatUp 1s ease forwards;
+  z-index: 15;
+  white-space: nowrap;
+}
+@keyframes floatUp {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-60px); opacity: 0; }
+}
+
+/*
+============================================================
+ 17) EKRAN GEÇİŞ FLASH (SCREEN FLASH)
+============================================================
+.screen-flash: Ekran geçişlerinde kısa süreli beyaz flash
+              efekti. ui.js tarafından dinamik oluşturulur.
+
+Animasyon: flashOut — Beyazdan saydamlığa geçiş
+============================================================
+*/
+.screen-flash {
+  position: fixed;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 999;
+  animation: flashOut 0.3s ease forwards;
+}
+@keyframes flashOut {
+  0% { opacity: 0.6; }
+  100% { opacity: 0; }
+}
+
+/*
+============================================================
+ 18) GÖREV PANELİ (MISSION PANEL)
+============================================================
+#mission-panel: Sol üst köşede, HUD'un altında yer alan
+                anlık görev takip paneli.
+
+Yapı:
+- .mission-title: Panel başlığı (GÖREVLER)
+- .mission-item: Her bir görev satırı
+- .mission-item.done: Tamamlanan görev (altın renk + glow)
+
+Özellikler:
+- backdrop-filter: blur(8px) — Cam efekti
+- pointer-events: none — Tıklanamaz
+- position: absolute — Canvas üzerinde sabit konum
+============================================================
+*/
+#mission-panel {
+  position: absolute;
+  left: 20px;
+  top: 150px;
+  z-index: 12;
+  width: 220px;
+  padding: 12px 14px;
+  background: rgba(6, 20, 35, 0.55);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.12);
+  font-family: var(--font-display);
+  pointer-events: none;
+}
+
+.mission-title {
+  color: var(--primary);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+}
+
+.mission-item {
+  color: var(--text-dim);
+  font-size: 0.68rem;
+  margin: 6px 0;
+}
+
+.mission-item.done {
+  color: var(--accent2);
+  text-shadow: 0 0 8px var(--accent2);
+}
+
+/*
+============================================================
+ 19) RESPONSIVE TASARIM (MEDIA QUERIES)
+============================================================
+Mobil ve tablet cihazlar için düzenlemeler:
+
+max-width: 600px (Tablet):
+- Yardım kartları: 2 sütun
+- HUD: Daha kompakt padding
+- Yakıt barı: 80px genişlik
+- Başlık: 2.5rem
+
+max-width: 400px (Mobil):
+- Yardım kartları: Tek sütun
+- HUD: Pilot adı gizlenir (yer kazanmak için)
+============================================================
+*/
+@media (max-width: 600px) {
+  .help-grid { grid-template-columns: 1fr 1fr; }
+  #hud { padding: 0.5rem 0.7rem; }
+  .hud-value { font-size: 0.9rem; }
+  .fuel-bar-bg { width: 80px; }
+  .game-title { font-size: 2.5rem; }
+}
+@media (max-width: 400px) {
+  .help-grid { grid-template-columns: 1fr; }
+  .hud-left .hud-item:first-child { display: none; }
+}
+
+/*
+============================================================
+ 20) SCROLLBAR STİLLERİ
+============================================================
+Webkit tabanlı tarayıcılarda (Chrome, Edge, Safari) özel
+ince scrollbar stili. Oyun temasına uygun neon renkler.
+
+::-webkit-scrollbar: Kaydırma çubuğu genişliği
+::-webkit-scrollbar-track: Arka plan (saydam)
+::-webkit-scrollbar-thumb: Dolgu (border renk)
+::-webkit-scrollbar-thumb:hover: Hover'da primary renk
+============================================================
+*/
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+/*
+============================================================
+ 21) TEMA SİSTEMİ (THEME SYSTEM)
+============================================================
+6 farklı renk teması. Her tema body'ye class eklenerek
+aktive edilir. CSS değişkenleri override edilerek tüm
+renkler otomatik güncellenir.
+
+Tema listesi:
+1. theme-neon (Varsayılan): Mavi/Cyan
+2. theme-red: Kırmızı/Turuncu
+3. theme-purple: Mor/Pembe
+4. theme-green: Yeşil
+5. theme-gold: Altın/Sarı
+6. theme-dark: Gri/Koyu
+
+Her tema için:
+- --bg: Arka plan
+- --primary: Ana renk
+- --primary-glow: Glow efekti
+- --accent: Vurgu rengi
+- --accent2: Altın/ödül rengi
+
+Ayrıca .music-active ve .theme-active sınıfları için
+her temaya özel box-shadow tanımları vardır.
+============================================================
+*/
+
+/* 🔵 Neon (Varsayılan) */
+body.theme-neon {
+  --bg: #03040a;
+  --primary: #00e5ff;
+  --primary-glow: rgba(0, 229, 255, 0.4);
+  --accent: #ff6b35;
+  --accent2: #ffd700;
+}
+
+/* 🔴 Kırmızı Uzay */
+body.theme-red {
+  --bg: #0a0303;
+  --primary: #ff3c3c;
+  --primary-glow: rgba(255, 60, 60, 0.4);
+  --accent: #ff8c42;
+  --accent2: #ffcc00;
+}
+
+/* 🟣 Mor Galaksi */
+body.theme-purple {
+  --bg: #05030a;
+  --primary: #b366ff;
+  --primary-glow: rgba(179, 102, 255, 0.4);
+  --accent: #ff4d9d;
+  --accent2: #ffd6ff;
+}
+
+/* 🟢 Yeşil Tema */
+.theme-green {
+  --primary: #00ff9c;
+  --glow: rgba(0,255,156,0.6);
+}
+
+/* 🟡 Altın Tema */
+.theme-gold {
+  --primary: #ffd700;
+  --glow: rgba(255,215,0,0.6);
+}
+
+/* ⚫ Koyu Tema */
+.theme-dark {
+  --primary: #9ca3af;
+  --glow: rgba(180,180,180,0.4);
+}
+
+/* Aktif müzik/tema butonu glow efektleri — her tema için */
+body.theme-neon .music-active,
+body.theme-neon .theme-active {
+  border-color: #00e5ff;
+  box-shadow:
+    0 0 8px #00e5ff,
+    0 0 18px rgba(0, 229, 255, 0.65);
+}
+
+body.theme-red .music-active,
+body.theme-red .theme-active {
+  border-color: #ff4d6d;
+  box-shadow:
+    0 0 8px #ff4d6d,
+    0 0 18px rgba(255, 77, 109, 0.65);
+}
+
+body.theme-purple .music-active,
+body.theme-purple .theme-active {
+  border-color: #b266ff;
+  box-shadow:
+    0 0 8px #b266ff,
+    0 0 18px rgba(178, 102, 255, 0.65);
+}
+
+body.theme-green .music-active,
+body.theme-green .theme-active {
+  border-color: #00ff9c;
+  box-shadow:
+    0 0 8px #00ff9c,
+    0 0 18px rgba(0, 255, 156, 0.65);
+}
+
+body.theme-gold .music-active,
+body.theme-gold .theme-active {
+  border-color: #ffd700;
+  box-shadow:
+    0 0 8px #ffd700,
+    0 0 18px rgba(255, 215, 0, 0.65);
+}
+
+body.theme-dark .music-active,
+body.theme-dark .theme-active {
+  border-color: #9ca3af;
+  box-shadow:
+    0 0 8px #9ca3af,
+    0 0 18px rgba(156, 163, 175, 0.55);
+}
+
+/* Tema seçim alanı stil düzenlemeleri */
+.theme-selector {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.theme-title {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.2em;
+}
+
+.theme-buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.theme-btn {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: var(--font-display);
+}
+
+.theme-btn:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 0 10px var(--primary-glow);
+}
+
+/* Ses/müzik toggle butonları düzeni */
+.sound-toggle-wrap {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.music-toggle-wrap {
+  margin-top: 0.4rem;
+  display: flex;
+  justify-content: center;
+}
+
+.music-selector {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.music-selector .theme-title {
+  text-align: center;
+  width: 100%;
+}
+
+.music-selector .theme-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+/*
+============================================================
+ 22) MENÜ İÇERİK DÜZENLEMELERİ (MENU LAYOUT TWEAKS)
+============================================================
+Menü, ayarlar ve diğer ekranlardaki boşlukları optimize
+eden ek düzenlemeler. Kompakt görünüm için gap ve margin
+değerleri ayarlanmıştır.
+============================================================
+*/
+.menu-content {
+  gap: 1rem;
+}
+
+.theme-selector {
+  margin-top: 0.4rem;
+  margin-bottom: 0;
+  text-align: center;
+}
+
+.sound-toggle-wrap {
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+  display: flex;
+  justify-content: center;
+}
+
+.music-selector {
+  margin-top: 0.4rem;
+  text-align: center;
+}
+
+.theme-title {
+  margin-bottom: 0.45rem;
+}
+
+.music-selector .theme-buttons,
+.theme-selector .theme-buttons {
+  gap: 0.6rem;
+}
+
+/* Müzik butonlarını tek satıra sığdır */
+.music-selector .theme-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.music-selector .theme-btn {
+  min-width: 105px;
+  padding: 10px 14px;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
+/* Ses ve müzik açık/kapalı aralığını azalt */
+.sound-toggle-wrap {
+  margin-bottom: 0.3rem;
+}
+
+.music-toggle-wrap {
+  margin-top: 0.3rem;
+  margin-bottom: 0.8rem;
+}
+
+/* Genel ayar bloğunu sıkılaştır */
+.theme-selector {
+  margin-bottom: 0.5rem;
+}
+
+.music-selector {
+  margin-top: 0.6rem;
+}
+
+/* Menü ayar bloklarını düzenli yaklaştır */
+.theme-selector {
+  margin-bottom: 0.25rem;
+}
+
+.sound-toggle-wrap {
+  margin-top: 0.25rem;
+  margin-bottom: 0.15rem;
+}
+
+.music-toggle-wrap {
+  margin-top: 0.15rem;
+  margin-bottom: 0.25rem;
+}
+
+.music-selector {
+  margin-top: 0rem;
+}
+
+/* Müzik seç başlığı ile butonları yakınlaştır */
+.music-selector .theme-title {
+  margin-bottom: 0.35rem;
+}
+
+/* Müzik butonları biraz daha kompakt */
+.music-selector .theme-buttons {
+  gap: 8px;
+}
+
+.music-selector .theme-btn {
+  min-width: 98px;
+  padding: 8px 12px;
+}
+
+/*
+============================================================
+ 23) AYARLAR SAYFASI STİLLERİ (SETTINGS PAGE STYLES)
+============================================================
+#settings-panel: Ayarlar ekranındaki ana panel
+.settings-container: Merkezi konteyner
+
+Panel özellikleri:
+- Tam opak arka plan (#061722) — Yıldızları gizlemek için
+- border: Neon kenarlık
+- box-shadow: Hafif glow
+
+İç bloklar:
+- .theme-selector, .music-selector: Alt kenarlık ile ayrılmış
+- .theme-buttons: nowrap, ortalı
+- .theme-btn: Minimum genişlik, tek satır
+
+#btn-settings-back: Ana menüye dön butonu
+============================================================
+*/
+#settings-panel {
+  transition: all 0.3s ease;
+}
+
+.hidden {
+  display: none;
+}
+
+.settings-container {
+  width: min(760px, 90vw);
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+#settings-panel {
+  margin-top: 1rem;
+  padding: 1.2rem;
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  background: rgba(3, 8, 18, 0.55);
+}
+
+#screen-settings .theme-selector,
+#screen-settings .music-selector {
+  margin: 0.7rem auto;
+  padding: 0.8rem;
+}
+
+#screen-settings .sound-toggle-wrap,
+#screen-settings .music-toggle-wrap {
+  margin: 0.5rem auto;
+  padding: 0;
+}
+
+#screen-settings .theme-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+#screen-settings .theme-btn {
+  min-width: 100px;
+  padding: 9px 12px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+#screen-settings .btn-secondary,
+#screen-settings .btn-primary {
+  min-width: 220px;
+  padding: 11px 16px;
+}
+
+#screen-settings .theme-title {
+  margin-bottom: 0.45rem;
+}
+
+#btn-settings-back {
+  margin-top: 0.9rem;
+}
+
+/* Ayarlar panelini tam opak yap — yıldızları gizle */
+#screen-settings #settings-panel {
+  background: #061722 !important;
+  background-color: #061722 !important;
+  opacity: 1 !important;
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  box-shadow: 
+    0 0 12px rgba(0, 229, 255, 0.06),
+    inset 0 0 10px rgba(0, 229, 255, 0.03);
+}
+
+/* Panel içindeki yıldız görünümünü engelle */
+#screen-settings #settings-panel * {
+  backdrop-filter: none !important;
+}
+
+/* Panel içine koyu katman ekle (yıldızları tamamen kes) */
+#screen-settings #settings-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #061722;
+  z-index: -1;
+}
+
+/* Ayarlar dışarıda yıldızlar görünsün, panel içi düz koyu olsun */
+#screen-settings .stars-bg {
+  display: block !important;
+}
+
+/*
+============================================================
+ 24) MENÜ CANVAS DÜZENLEMELERİ (MENU CANVAS)
+============================================================
+#menu-action-canvas: Ana menüde arka planda mini oyun
+                    sahnesi gösteren canvas.
+                    Sadece alt kısımda (height: 40%) görünür.
+
+Z-index hiyerarşisi:
+- menu-action-canvas: z-index: 1 (en alt)
+- menu-bg: z-index: (varsayılan)
+- menu-content: z-index: 3 (en üst)
+
+Menü buton hover efektleri:
+- translateY(-2px) scale(1.03): Hafif büyüme ve yukarı kalkma
+- brightness(1.2): Parlaklık artışı
+- box-shadow: Glow efekti
+
+Tıklama (active) efekti:
+- scale(0.96): Hafif küçülme
+- Daha yoğun glow
+============================================================
+*/
+#menu-action-canvas {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 40%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#screen-menu .menu-content {
+  position: relative;
+  z-index: 3;
+}
+
+/* Menü buton hover glow */
+.menu-buttons button {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.menu-buttons button:hover {
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.2);
+  box-shadow:
+    0 0 12px var(--primary),
+    0 0 28px var(--glow);
+}
+
+/* Tıklayınca pulse */
+.menu-buttons button:active {
+  transform: scale(0.96);
+  box-shadow:
+    0 0 18px var(--primary),
+    0 0 38px var(--glow);
+}
+
+/*
+============================================================
+ 25) NASIL OYNANIR — 8 KART DÜZENİ (HELP GRID 8 CARDS)
+============================================================
+.help-grid-8: 4 sütunlu grid (masaüstü)
+              2 sütun (tablet, max-width: 1200px)
+              1 sütun (mobil, max-width: 700px)
+
+#screen-help: Tam ekran, gizli taşma (overflow: hidden)
+.help-container: 88vw genişlik, scale(0.82) ile küçültme
+                 translateY(-75px) ile yukarı kaydırma
+
+.help-grid-8 .help-card: 270px sabit yükseklik, 24px padding
+.help-grid-8 .help-icon: 30px emoji ikon
+.help-grid-8 .help-card h3: 1.1rem başlık
+.help-grid-8 .help-card li: 15px metin, 1.4 satır aralığı
+
+#btn-help-back: Ana menüye dön butonu, 820px max genişlik
+============================================================
+*/
+.help-grid-8 {
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 1280px;
+}
+
+.help-grid-8 .help-card {
+  min-height: 230px;
+}
+
+@media (max-width: 1200px) {
+  .help-grid-8 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .help-grid-8 {
+    grid-template-columns: 1fr;
+  }
+}
+
+#screen-help {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#screen-help.active {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.help-container {
+  width: 88vw;
+  max-width: 1320px;
+  padding: 8px 10px 0;
+  overflow: visible;
+  transform: scale(0.82) translateY(-75px);
+  transform-origin: center center;
+}
+
+.help-grid-8 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  width: 100%;
+  margin-top: 18px;
+}
+
+.help-grid-8 .help-card {
+  height: 270px;
+  padding: 24px;
+}
+
+.help-grid-8 .help-icon {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.help-grid-8 .help-card h3 {
+  margin-bottom: 10px;
+  font-size: 1.1rem;
+}
+
+.help-grid-8 .help-card li {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+@media (max-width: 1200px) {
+  .help-grid-8 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .help-grid-8 {
+    grid-template-columns: 1fr;
+  }
+
+  #screen-help {
+    overflow-y: auto;
+  }
+}
+
+/* Ana menüye dön butonu */
+#screen-help #btn-help-back {
+  width: 820px;
+  max-width: 85%;
+  margin: 8px auto 0;
+  display: block;
+  padding: 2rem 2rem;
+}
